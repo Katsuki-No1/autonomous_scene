@@ -1,0 +1,14 @@
+# Core utilities
+pyyaml
+pandas
+numpy
+tqdm
+matplotlib
+opencv-python
+scikit-learn
+
+# Candidate heavy dependencies for later training.
+# Install only after the environment and smoke test plan are fixed.
+torch
+torchvision
+ultralytics

@@ -1,0 +1,78 @@
+project:
+  name: autonomous_scene_understanding
+  theme: "Theme 3"
+  task: 2d_object_detection
+  description: "BDD100K を用いた自動運転向け道路物体検出の事前課題"
+
+data:
+  dataset_name: bdd100k_detection
+  raw_dir: data/raw/bdd100k
+  sample_dir: data/samples/bdd100k
+  processed_dir: data/processed/bdd100k_yolo
+  images:
+    train: data/raw/bdd100k/images/100k/train
+    val: data/raw/bdd100k/images/100k/val
+    sample: data/samples/bdd100k/images
+  annotations:
+    train: data/raw/bdd100k/labels/det_20/det_train.json
+    val: data/raw/bdd100k/labels/det_20/det_val.json
+    sample: data/samples/bdd100k/labels/sample_det.json
+  yolo_dataset_yaml: data/processed/bdd100k_yolo/dataset.yaml
+
+classes:
+  target:
+    - pedestrian
+    - rider
+    - car
+    - truck
+    - bus
+    - train
+    - motorcycle
+    - bicycle
+    - traffic light
+    - traffic sign
+
+model:
+  name: yolov8n
+  weights: yolov8n.pt
+  image_size: 640
+  pretrained: true
+
+train:
+  device: auto
+  seed: 42
+  smoke_test:
+    enabled: true
+    max_images: 32
+    epochs: 1
+    batch_size: 4
+  quick_train:
+    epochs: 5
+    batch_size: 8
+  main_train:
+    enabled: false
+    epochs: 50
+    batch_size: 16
+
+eval:
+  split: val
+  conf_threshold: 0.25
+  iou_threshold: 0.50
+  metrics:
+    - map50
+    - map50_95
+    - precision
+    - recall
+  slices:
+    - class
+    - time_of_day
+    - weather
+    - small_objects
+
+outputs:
+  root_dir: outputs
+  runs_dir: outputs/runs
+  predictions_dir: outputs/predictions
+  failure_cases_dir: outputs/failure_cases
+  metrics_csv: outputs/metrics.csv
+  slice_metrics_csv: outputs/slice_metrics.csv
