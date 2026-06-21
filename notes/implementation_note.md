@@ -21,9 +21,11 @@
 
 ## 前処理
 
-- annotation 変換:
-- 画像/ラベル確認:
-- 除外・補正方針:
+- annotation 変換: BDD100K detection JSON を読み、YOLO 形式の `class_id x_center y_center width height` に変換する方針。
+- 画像/ラベル確認: 変換後に YOLO 形式の `images/` と `labels/` の対応、class id、bbox 範囲、空ラベルを確認する。
+- 除外・補正方針: 対象外 class は除外し、画像外 bbox は clip する。不正 bbox は warning を出してスキップする。
+- メタ情報: BDD100K の `timeofday`, `weather`, `scene` などは slice analysis 用に `metadata.jsonl` へ保存する方針。
+- 現段階ではデータ変換・検証コードを整備した。実データ変換結果や評価数値はまだ記録しない。
 
 ## 学習
 

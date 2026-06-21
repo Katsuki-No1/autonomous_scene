@@ -42,9 +42,69 @@ data/raw/bdd100k/
 
 変換後の YOLO 形式データは `data/processed/` 以下に出力する想定です。このディレクトリも git 管理対象外です。
 
+## データ変換の目的
+
+BDD100K detection の annotation JSON は、画像ごとに `labels[].category` と `labels[].box2d` を持つ形式です。YOLO 系の学習・評価では、画像ごとに `class_id x_center y_center width height` のテキストラベルが必要になるため、`src/convert_bdd100k_to_yolo.py` で形式変換を行います。
+
+変換時の方針:
+
+- 対象クラスは `configs/default.yaml` の `classes.target` から読む
+- bbox は画像サイズで 0〜1 に正規化する
+- 画像外にはみ出す bbox は画像範囲に clip する
+- 不正 bbox と対象外 class は warning を出してスキップする
+- 画像は `copy` または `symlink` を選べる
+- `timeofday`, `weather`, `scene` などの属性は `metadata.jsonl` に保存する
+
+## ダミーデータによる確認方法
+
+実データを使う前に、pytest の一時ディレクトリ上で小さい dummy image と BDD100K 風 JSON を作成し、変換と検査を確認します。
+
+```bash
+./scripts/run_dataset_check.sh
+```
+
+または直接実行します。
+
+```bash
+python -m pytest tests/test_bdd100k_conversion.py -q
+```
+
+この確認では BDD100K のダウンロード、YOLO 学習、推論、長時間処理は行いません。
+
+## 実データ変換時のコマンド例
+
+BDD100K をローカルに配置した後、まず `--limit` を付けて小規模変換を確認します。
+
+```bash
+python src/convert_bdd100k_to_yolo.py \
+  --config configs/default.yaml \
+  --split train \
+  --annotation-json data/raw/bdd100k/labels/det_20/det_train.json \
+  --image-dir data/raw/bdd100k/images/100k/train \
+  --output-dir data/processed/bdd100k_yolo \
+  --link-mode symlink \
+  --limit 100 \
+  --visualize-n 5
+
+python src/check_dataset.py \
+  --config configs/default.yaml \
+  --dataset-dir data/processed/bdd100k_yolo \
+  --split train \
+  --visualize-n 10
+```
+
+## 変換後に確認すべき点
+
+- `images/<split>/` と `labels/<split>/` の対応が取れているか
+- 空ラベルが想定範囲か
+- class id が `configs/default.yaml` の class 数を超えていないか
+- bbox の値が 0〜1 に収まっているか
+- `outputs/dataset_check/` の markdown/csv report に不正ラベルが出ていないか
+- 可視化画像で bbox と class name が妥当に描画されているか
+
 ## 実行手順の概要
 
-現時点では提出用の骨組み作成段階です。まだデータセット取得、依存関係インストール、学習、推論、長時間処理は行いません。
+現時点ではデータ変換・検証コードの整備段階です。まだデータセット取得、学習、推論、長時間処理は行いません。
 
 今後の想定手順:
 
@@ -84,6 +144,7 @@ python src/check_dataset.py --config configs/default.yaml
 │   ├── implementation_note.md
 │   └── literature_survey.md
 ├── scripts/
+│   ├── run_dataset_check.sh
 │   ├── run_smoke_test.sh
 │   ├── run_quick_train.sh
 │   └── run_eval.sh
@@ -101,6 +162,7 @@ python src/check_dataset.py --config configs/default.yaml
 - `outputs/metrics.csv`
 - `outputs/slice_metrics.csv`
 - `outputs/failure_cases/`
+- `outputs/dataset_check/`
 
 ## 今後の作業予定
 

@@ -31,6 +31,10 @@ classes:
     - bicycle
     - traffic light
     - traffic sign
+  aliases:
+    person: pedestrian
+    traffic_light: traffic light
+    traffic-sign: traffic sign
 
 model:
   name: yolov8n
@@ -74,5 +78,6 @@ outputs:
   runs_dir: outputs/runs
   predictions_dir: outputs/predictions
   failure_cases_dir: outputs/failure_cases
+  dataset_check_dir: outputs/dataset_check
   metrics_csv: outputs/metrics.csv
   slice_metrics_csv: outputs/slice_metrics.csv

@@ -6,6 +6,7 @@ tqdm
 matplotlib
 opencv-python
 scikit-learn
+pytest
 
 # Candidate heavy dependencies for later training.
 # Install only after the environment and smoke test plan are fixed.
